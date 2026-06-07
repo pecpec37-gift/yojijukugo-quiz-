@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🖌️ 四字熟語クイズ道場</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Shippori+Mincho:wght@600;800&family=Noto+Sans+JP:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://pecpec37-gift.github.io/portal/stamp.js"></script>
+<style>
+:root{
+  --bg:#13110d;--bg2:#1b1813;--surface:#252019;--surface2:#322b20;
+  --border:rgba(201,162,39,0.20);
+  --red:#a0341f;--red2:#c0392b;--red3:#e8a99c;
+  --gold:#9a7b1f;--gold2:#c9a227;--gold3:#ecc94b;
+  --crimson:#d9533f;
+  --green:#3fae7a;--blue:#5aa9d6;
+  --text:#f5efe2;--text2:rgba(245,239,226,0.72);--text3:rgba(245,239,226,0.42);
+  --radius:6px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;background:var(--bg);}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;width:100%;max-width:100%;position:relative;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 12% 8%,rgba(201,162,39,0.10) 0%,transparent 52%),radial-gradient(ellipse at 88% 92%,rgba(192,57,43,0.10) 0%,transparent 52%);pointer-events:none;z-index:0;}
+.screen{display:none;position:relative;z-index:1;}.screen.active{display:block;}
+#screen-top{min-height:100vh;}
+.top-hero{background:linear-gradient(160deg,#241c12 0%,#13110d 55%,#0b0906 100%);padding:52px 24px 44px;text-align:center;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.top-hero::before{content:'書';position:absolute;right:-6px;bottom:-34px;font-family:'Shippori Mincho',serif;font-size:230px;font-weight:800;opacity:0.045;pointer-events:none;color:var(--gold3);}
+.top-hero::after{content:'筆';position:absolute;left:8px;top:0px;font-family:'Shippori Mincho',serif;font-size:140px;font-weight:800;opacity:0.045;pointer-events:none;color:var(--red3);}
+.top-eyebrow{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.22em;color:var(--gold2);text-transform:uppercase;margin-bottom:12px;}
+.top-title{font-family:'Shippori Mincho',serif;font-weight:800;font-size:clamp(32px,7vw,60px);line-height:1.1;color:var(--text);margin-bottom:8px;letter-spacing:0.04em;}
+.top-title span{color:var(--gold3);}
+.top-sub{font-size:13px;color:var(--text2);letter-spacing:0.06em;margin-bottom:28px;}
+.top-rule{display:inline-block;background:rgba(192,57,43,0.07);border:1px solid rgba(201,162,39,0.22);border-radius:6px;padding:14px 20px;text-align:left;font-size:12px;line-height:2;color:var(--text2);}
+.top-rule strong{color:var(--gold3);}
+.genres-wrap{max-width:920px;margin:0 auto;padding:32px 20px 20px;}
+.genres-label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.2em;color:var(--text3);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.genres-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.genres-hint{font-size:12px;color:var(--gold3);background:rgba(201,162,39,0.08);border:1px solid rgba(201,162,39,0.22);border-radius:4px;padding:8px 14px;margin-bottom:20px;text-align:center;letter-spacing:0.04em;}
+.genres-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:24px;}
+.genre-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 18px;cursor:pointer;transition:transform 0.12s,box-shadow 0.12s,border-color 0.12s;position:relative;overflow:hidden;}
+.genre-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,162,39,0.08),transparent);opacity:0;transition:opacity 0.15s;}
+.genre-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,0.5),0 0 20px rgba(201,162,39,0.12);border-color:rgba(201,162,39,0.5);}
+.genre-card:hover::before{opacity:1;}
+.genre-accent{position:absolute;top:0;left:0;right:0;height:3px;border-radius:6px 6px 0 0;}
+.genre-icon{font-size:30px;line-height:1;margin-bottom:8px;display:block;}
+.genre-name{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:16px;margin-bottom:4px;color:var(--text);}
+.genre-desc{font-size:11px;color:var(--text3);margin-bottom:4px;line-height:1.6;}
+.genre-count{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:0.1em;}
+.genre-start{position:absolute;top:14px;right:14px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.1em;color:var(--gold2);opacity:0;transition:opacity 0.15s;}
+.genre-card:hover .genre-start{opacity:1;}
+.ranking-btn-wrap{text-align:center;padding:8px 0 36px;}
+.ranking-btn{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:0.12em;padding:10px 24px;background:none;border:1px solid var(--border);color:var(--text3);border-radius:3px;cursor:pointer;transition:all 0.15s;}
+.ranking-btn:hover{border-color:var(--gold3);color:var(--gold3);}
+#screen-intro{min-height:100vh;display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;}
+#screen-intro.active{display:flex;}
+.intro-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px 28px;width:100%;max-width:420px;text-align:center;}
+.intro-icon{font-size:52px;margin-bottom:10px;display:block;}
+.intro-name{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:24px;margin-bottom:4px;color:var(--gold3);}
+.intro-desc{font-size:12px;color:var(--text3);margin-bottom:20px;line-height:1.7;}
+.intro-rule{font-size:12px;line-height:1.9;color:var(--text2);text-align:left;background:rgba(192,57,43,0.06);border-radius:6px;padding:12px 14px;margin-bottom:20px;}
+.intro-rule strong{color:var(--gold3);}
+.name-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.18em;color:var(--text3);text-transform:uppercase;margin-bottom:6px;text-align:left;}
+.name-input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:10px 14px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:14px;margin-bottom:16px;outline:none;transition:border-color 0.15s;}
+.name-input:focus{border-color:var(--red2);}
+.name-input::placeholder{color:var(--text3);}
+.start-btn{width:100%;padding:14px;background:var(--red2);color:#fff;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:16px;border:none;border-radius:6px;cursor:pointer;transition:background 0.15s,transform 0.1s;letter-spacing:0.04em;}
+.start-btn:hover{background:var(--crimson);}
+.start-btn:active{transform:scale(0.98);}
+.back-link{margin-top:14px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);cursor:pointer;transition:color 0.15s;background:none;border:none;}
+.back-link:hover{color:var(--text);}
+#screen-quiz{min-height:100vh;}
+.quiz-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:10;}
+.quiz-progress{flex:1;height:3px;background:rgba(201,162,39,0.15);border-radius:2px;overflow:hidden;min-width:30px;}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--red2),var(--gold2));border-radius:2px;transition:width 0.3s;}
+.quiz-qnum{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);white-space:nowrap;letter-spacing:0.08em;}
+.quiz-score{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--gold3);white-space:nowrap;}
+.quiz-timer-wrap{display:flex;align-items:center;gap:5px;}
+.quiz-timer{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:22px;color:var(--gold3);min-width:40px;text-align:right;transition:color 0.3s;}
+.quiz-timer.danger{color:#e0524a;animation:pulse 0.5s infinite alternate;}
+@keyframes pulse{from{opacity:1;}to{opacity:0.5;}}
+.quiz-timer-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:0.1em;}
+.quiz-body{max-width:640px;margin:0 auto;padding:28px 20px 40px;width:100%;}
+#quiz-choices{max-width:100%;}
+.quiz-type-badge{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.16em;padding:3px 10px;border-radius:3px;display:inline-block;margin-bottom:14px;text-transform:uppercase;}
+.quiz-type-badge.type-4{background:rgba(192,57,43,0.16);color:var(--red3);}
+.quiz-type-badge.type-ox{background:rgba(201,162,39,0.16);color:var(--gold3);}
+.quiz-q{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;font-size:clamp(16px,4vw,20px);line-height:1.7;margin-bottom:22px;color:var(--text);max-width:100%;overflow-wrap:break-word;word-break:break-word;line-break:strict;}
+.quiz-q .yoji{font-family:'Shippori Mincho',serif;font-weight:800;color:var(--gold3);letter-spacing:0.12em;}
+.choices{display:flex;flex-direction:column;gap:10px;}
+.choice-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;text-align:left;font-family:'Noto Sans JP',sans-serif;font-size:15px;color:var(--text);cursor:pointer;transition:all 0.12s;display:flex;align-items:center;gap:12px;width:100%;min-width:0;overflow-wrap:break-word;word-break:break-word;}
+.choice-btn:hover:not(:disabled){background:var(--surface2);border-color:rgba(201,162,39,0.5);transform:translateX(4px);}
+.choice-btn:disabled{cursor:default;}
+.choice-btn.correct{background:rgba(63,174,122,0.16);border-color:#3fae7a;color:#7ed3a8;}
+.choice-btn.wrong{background:rgba(224,82,74,0.14);border-color:#e0524a;color:#f0958e;}
+.choice-label{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);min-width:20px;}
+.ox-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.ox-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px 16px;font-size:38px;cursor:pointer;transition:all 0.12s;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;min-width:0;}
+.ox-btn span{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:0.1em;}
+.ox-btn:hover:not(:disabled){transform:scale(1.03);border-color:rgba(201,162,39,0.5);}
+.ox-btn:disabled{cursor:default;}
+.ox-btn.correct{background:rgba(63,174,122,0.16);border-color:#3fae7a;}
+.ox-btn.wrong{background:rgba(224,82,74,0.14);border-color:#e0524a;}
+.feedback-bar{margin-top:14px;padding:12px 16px;border-radius:6px;font-size:13px;font-weight:700;opacity:0;transition:opacity 0.2s;min-height:44px;}
+.feedback-bar.show{opacity:1;}
+.feedback-bar.ok{background:rgba(63,174,122,0.1);color:#7ed3a8;border:1px solid rgba(63,174,122,0.28);}
+.feedback-bar.ng{background:rgba(224,82,74,0.08);color:#f0958e;border:1px solid rgba(224,82,74,0.22);}
+.feedback-mean{display:block;margin-top:6px;font-weight:400;font-size:12px;color:var(--text2);line-height:1.6;}
+.next-btn{margin-top:14px;width:100%;padding:12px;background:var(--red2);color:#fff;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:15px;border:none;border-radius:6px;cursor:pointer;transition:background 0.15s;display:none;}
+.next-btn.show{display:block;}
+.next-btn:hover{background:var(--crimson);}
+#screen-result{min-height:100vh;display:none;flex-direction:column;align-items:center;padding:40px 20px 60px;}
+#screen-result.active{display:flex;}
+.result-box{width:100%;max-width:520px;}
+.result-genre{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.2em;color:var(--text3);text-transform:uppercase;margin-bottom:8px;text-align:center;}
+.result-score-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:28px;text-align:center;margin-bottom:20px;}
+.result-medal{font-size:48px;margin-bottom:8px;display:block;}
+.result-score{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:64px;line-height:1;color:var(--gold3);}
+.result-score-label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.16em;color:var(--text3);margin-bottom:16px;text-transform:uppercase;}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;}
+.result-stat{background:var(--bg2);border-radius:6px;padding:12px 8px;text-align:center;}
+.result-stat-val{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:24px;color:var(--gold3);}
+.result-stat-val.green{color:#7ed3a8;}
+.result-stat-val.gold{color:var(--gold3);}
+.result-stat-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.1em;color:var(--text3);margin-top:2px;}
+.result-actions{display:flex;gap:10px;margin-bottom:24px;}
+.result-btn{flex:1;padding:12px;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;font-size:14px;border-radius:6px;cursor:pointer;transition:all 0.15s;}
+.result-btn-primary{background:var(--red2);color:#fff;border:none;}
+.result-btn-primary:hover{background:var(--crimson);}
+.result-btn-secondary{background:none;color:var(--text2);border:1px solid var(--border);}
+.result-btn-secondary:hover{border-color:var(--gold2);color:var(--gold2);}
+.wrong-section{width:100%;max-width:520px;}
+.wrong-label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.18em;color:var(--text3);text-transform:uppercase;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.wrong-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:10px;}
+.wrong-item-num{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.14em;color:var(--text3);margin-bottom:6px;}
+.wrong-item-q{font-size:14px;line-height:1.6;color:var(--text);margin-bottom:10px;font-weight:700;}
+.wrong-item-q .yoji{font-family:'Shippori Mincho',serif;color:var(--gold3);letter-spacing:0.1em;}
+.wrong-item-ans{display:flex;align-items:flex-start;gap:8px;font-size:13px;}
+.wrong-item-ans-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--green);background:rgba(63,174,122,0.1);padding:2px 7px;border-radius:2px;white-space:nowrap;margin-top:1px;}
+.wrong-item-ans-text{color:#7ed3a8;line-height:1.5;}
+.wrong-item-mean{margin-top:8px;font-size:12px;color:var(--text2);line-height:1.6;padding-left:2px;border-left:2px solid var(--border);padding-left:10px;}
+.portal-back{display:block;text-align:center;margin-top:28px;font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:0.1em;color:var(--text3);text-decoration:none;padding:10px 20px;border:1px solid var(--border);border-radius:3px;transition:all 0.15s;}
+.portal-back:hover{border-color:var(--gold2);color:var(--gold2);}
+#screen-ranking{min-height:100vh;padding:40px 20px 60px;}
+.ranking-wrap{max-width:600px;margin:0 auto;}
+.ranking-top{display:flex;align-items:center;gap:12px;margin-bottom:24px;}
+.ranking-title{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:22px;color:var(--gold3);flex:1;}
+.ranking-back{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);background:none;border:1px solid var(--border);border-radius:3px;padding:6px 14px;cursor:pointer;transition:all 0.15s;}
+.ranking-back:hover{border-color:var(--gold3);color:var(--gold3);}
+.ranking-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:20px;border-bottom:1px solid var(--border);}
+.ranking-tabs::-webkit-scrollbar{display:none;}
+.ranking-tab{flex-shrink:0;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.1em;padding:10px 12px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text3);cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.ranking-tab.active{color:var(--red3);border-bottom-color:var(--red2);}
+.ranking-list{display:flex;flex-direction:column;gap:6px;}
+.ranking-empty{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);text-align:center;padding:32px;letter-spacing:0.1em;}
+.ranking-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px 16px;}
+.ranking-row.top1{border-color:rgba(201,162,39,0.5);background:rgba(201,162,39,0.05);}
+.ranking-row.top2{border-color:rgba(200,200,200,0.25);}
+.ranking-row.top3{border-color:rgba(180,100,30,0.3);}
+.ranking-pos{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:18px;min-width:28px;color:var(--text3);}
+.ranking-pos.gold{color:#c9a227;}.ranking-pos.silver{color:#9ca3af;}.ranking-pos.bronze{color:#b45309;}
+.ranking-name{flex:1;font-size:14px;font-weight:700;color:var(--text);}
+.ranking-score{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:20px;color:var(--gold3);}
+.ranking-date{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text3);margin-left:6px;}
+.ranking-del{font-size:11px;color:var(--text3);background:none;border:none;cursor:pointer;padding:4px 8px;margin-top:12px;font-family:'Share Tech Mono',monospace;letter-spacing:0.08em;transition:color 0.15s;}
+.ranking-del:hover{color:#e0524a;}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg2);color:var(--gold3);font-family:'Share Tech Mono',monospace;font-size:12px;padding:10px 20px;border-radius:6px;border:1px solid var(--gold2);z-index:9999;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.portal-fixed-btn{position:fixed;bottom:20px;left:20px;z-index:9999;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:rgba(19,17,13,0.92);color:var(--gold3);font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:0.08em;border-radius:4px;border:1px solid rgba(201,162,39,0.35);text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 4px 16px rgba(0,0,0,0.5);transition:all 0.15s;white-space:nowrap;}
+.portal-fixed-btn:hover{background:rgba(19,17,13,0.98);border-color:rgba(201,162,39,0.7);transform:translateY(-1px);}
+@media(max-width:480px){.genres-grid{grid-template-columns:1fr 1fr;}.result-actions{flex-direction:column;}.portal-fixed-btn{bottom:14px;left:14px;padding:8px 14px;font-size:11px;}.quiz-header{padding:12px 14px;gap:10px;}.quiz-body{padding:24px 16px 40px;}.quiz-timer{font-size:20px;}}
+@media(max-width:360px){.genres-grid{grid-template-columns:1fr;}.ox-btn{padding:22px 10px;font-size:32px;}.quiz-header{gap:8px;}}
+</style>
+</head>
+<body>
+<div id="screen-top" class="screen active">
+  <div class="top-hero">
+    <div class="top-eyebrow">Tommy's Quiz Dojo</div>
+    <h1 class="top-title">四字熟語<span>クイズ</span>道場</h1>
+    <p class="top-sub">意味あて・穴埋め・読み方・正誤…遊びながら四字熟語の達人へ！</p>
+    <div class="top-rule">📋 制限時間：<strong>120秒</strong> ／ 各ジャンル<strong>10問</strong>ランダム出題<br>✅ 正解 → <strong>+10点</strong> ＋ 時間+5秒<br>❌ 不正解 → 減点なし ＋ 時間−5秒のペナルティ<br>🏆 残り時間がそのままボーナス点に加算！<br>👆 ジャンルカードをクリックで<strong>即スタート</strong>（名前入力は任意）<br>【4択】と【○×】がランダムにミックスされます</div>
+  </div>
+  <div class="genres-wrap">
+    <div class="genres-label">// ジャンルを選んでクリック → 即スタート</div>
+    <div class="genres-hint">👆 カードをクリックするとすぐに始められます（次の画面でスタートを押すだけ）</div>
+    <div class="genres-grid" id="genres-grid"></div>
+    <div class="ranking-btn-wrap"><button class="ranking-btn" onclick="showRanking()">🏆 スコアランキングを見る</button></div>
+  </div>
+</div>
+<div id="screen-intro" class="screen">
+  <div class="intro-box">
+    <span class="intro-icon" id="intro-icon"></span>
+    <div class="intro-name" id="intro-name"></div>
+    <div class="intro-desc" id="intro-desc"></div>
+    <div class="intro-rule">制限時間：<strong>120秒</strong> ／ 10問ランダム出題（4択＋○×ミックス）<br>✅ 正解 → <strong>+10点</strong> ＋ 時間+5秒<br>❌ 不正解 → 減点なし ＋ 時間−5秒<br>🏆 残り時間がそのままボーナス点に加算</div>
+    <div class="name-label">// Your Name（ランキングに表示）</div>
+    <input class="name-input" id="name-input" type="text" maxlength="20" placeholder="プレーヤー名（任意）">
+    <button class="start-btn" onclick="startGame()">スタート ▶</button>
+    <button class="back-link" onclick="showScreen('screen-top')">← 戻る</button>
+  </div>
+</div>
+<div id="screen-quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-qnum" id="quiz-qnum">Q1 / 10</div>
+    <div class="quiz-progress"><div class="quiz-progress-fill" id="quiz-progress-fill" style="width:0%"></div></div>
+    <div class="quiz-score" id="quiz-score">0 pt</div>
+    <div class="quiz-timer-wrap"><div class="quiz-timer" id="quiz-timer">120</div><div class="quiz-timer-label">秒</div></div>
+  </div>
+  <div class="quiz-body">
+    <div class="quiz-type-badge" id="quiz-type-badge">4択</div>
+    <div class="quiz-q" id="quiz-q"></div>
+    <div id="quiz-choices"></div>
+    <div class="feedback-bar" id="feedback-bar"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">次の問題へ →</button>
+  </div>
+</div>
+<div id="screen-result" class="screen">
+  <div class="result-box">
+    <div class="result-genre" id="result-genre"></div>
+    <div class="result-score-wrap">
+      <span class="result-medal" id="result-medal">🏆</span>
+      <div class="result-score" id="result-score">0</div>
+      <div class="result-score-label">TOTAL SCORE</div>
+      <div class="result-stats">
+        <div class="result-stat"><div class="result-stat-val green" id="result-correct">0</div><div class="result-stat-label">正解数</div></div>
+        <div class="result-stat"><div class="result-stat-val" id="result-wrong">0</div><div class="result-stat-label">不正解数</div></div>
+        <div class="result-stat"><div class="result-stat-val gold" id="result-bonus">+0</div><div class="result-stat-label">時間ボーナス</div></div>
+      </div>
+    </div>
+    <div class="result-actions">
+      <button class="result-btn result-btn-primary" onclick="retryGame()">もう一度挑戦</button>
+      <button class="result-btn result-btn-secondary" onclick="showScreen('screen-top')">← トップへ</button>
+    </div>
+  </div>
+  <div class="wrong-section" id="wrong-section"></div>
+  <a class="portal-back" href="https://pecpec37-gift.github.io/portal/">← とみやんのゲームランド（ポータルサイトに戻る）</a>
+</div>
+<div id="screen-ranking" class="screen">
+  <div class="ranking-wrap">
+    <div class="ranking-top"><div class="ranking-title">🏆 スコアランキング</div><button class="ranking-back" onclick="showScreen('screen-top')">← トップへ</button></div>
+    <div class="ranking-tabs" id="ranking-tabs"></div>
+    <div class="ranking-list" id="ranking-list"></div>
+    <div style="text-align:center;margin-top:16px;"><button class="ranking-del" onclick="deleteRanking()">🗑️ このジャンルの記録を削除</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+<a class="portal-fixed-btn" href="https://pecpec37-gift.github.io/portal/">← ポータルサイトに戻る</a>
+<script>
+const GENRES=[
+  {id:'kiso',   icon:'📖',name:'基礎・定番',     color:'#c0392b',desc:'一石二鳥・十人十色など、まずはここから'},
+  {id:'number', icon:'🔢',name:'数字の四字熟語', color:'#c9a227',desc:'一期一会・千差万別・七転八起など'},
+  {id:'animal', icon:'🐅',name:'動物の四字熟語', color:'#b45309',desc:'猪突猛進・馬耳東風・竜頭蛇尾など'},
+  {id:'effort', icon:'🔥',name:'努力・成長・志', color:'#a0341f',desc:'切磋琢磨・臥薪嘗胆・大器晩成など'},
+  {id:'nature', icon:'🌸',name:'自然・季節・風流',color:'#3fae7a',desc:'花鳥風月・風光明媚・明鏡止水など'},
+  {id:'advanced',icon:'🎓',name:'故事・難読・上級',color:'#5aa9d6',desc:'四面楚歌・五里霧中・換骨奪胎など'},
+];
+// q:問題文 / c:4択（先頭が正解、表示時にシャッフル） / a:正解index / m:意味の解説（フィードバック・復習で表示）
+const DB={
+kiso:[
+  {type:'4',q:'「一つの行為で二つの利益を得ること」を表す四字熟語は？',c:['一石二鳥','一日千秋','一念発起','一望千里'],a:0,m:'一石二鳥（いっせきにちょう）＝一つの石で二羽の鳥を落とす。'},
+  {type:'ox',q:'<span class="yoji">十人十色</span>は、人の好みや考え方は人それぞれ違うという意味である。',a:true,m:'十人十色（じゅうにんといろ）＝人によって考え・好みはさまざま。'},
+  {type:'4',q:'「弱肉□食」＝弱い者が強い者のえじきになること。□に入る漢字は？',c:['強','焼','牛','大'],a:0,m:'弱肉強食（じゃくにくきょうしょく）。'},
+  {type:'4',q:'「多くの人が口をそろえて同じことを言うこと」を表す四字熟語は？',c:['異口同音','以心伝心','一言居士','異体同心'],a:0,m:'異口同音（いくどうおん）。'},
+  {type:'4',q:'<span class="yoji">一期一会</span>の正しい読みは？',c:['いちごいちえ','いっきいっかい','いちごいっかい','いっきいちえ'],a:0,m:'一期一会＝一生に一度の出会いを大切にする心。'},
+  {type:'ox',q:'<span class="yoji">以心伝心</span>は、言葉にしなくても心が通じ合うことをいう。',a:true,m:'以心伝心（いしんでんしん）。'},
+  {type:'4',q:'「自分で自分をほめること」を表す四字熟語は？',c:['自画自賛','自業自得','自給自足','自暴自棄'],a:0,m:'自画自賛（じがじさん）＝自分の描いた絵に自分で賛（ほめ言葉）を書く。'},
+  {type:'ox',q:'<span class="yoji">自業自得</span>は、自分の行いの報いを自分が受けること。',a:true,m:'自業自得（じごうじとく）＝多くは悪い結果について使う。'},
+  {type:'4',q:'「自□自足」＝必要な物を自分でまかなうこと。□に入る漢字は？',c:['給','業','画','暴'],a:0,m:'自給自足（じきゅうじそく）。'},
+  {type:'4',q:'「失望して投げやりになること」を表す四字熟語は？',c:['自暴自棄','自給自足','自問自答','自画自賛'],a:0,m:'自暴自棄（じぼうじき）。'},
+  {type:'ox',q:'<span class="yoji">一石二鳥</span>は、骨折り損で何も得られないことをいう。',a:false,m:'誤り。一石二鳥は一つの行為で二つの得をすること。'},
+  {type:'4',q:'「何度失敗してもくじけず立ち上がること」を表す四字熟語は？',c:['七転八起','一進一退','右往左往','四苦八苦'],a:0,m:'七転八起（しちてんはっき／ななころびやおき）。'},
+  {type:'ox',q:'<span class="yoji">七転八倒</span>は、苦しくて激しく転げまわること。',a:true,m:'七転八倒（しちてんばっとう）。'},
+  {type:'4',q:'「あれこれと、ひどく苦労すること」を表す四字熟語は？',c:['四苦八苦','一喜一憂','半信半疑','喜怒哀楽'],a:0,m:'四苦八苦（しくはっく）。'},
+  {type:'4',q:'「状況が定まらず、進んだり戻ったりすること」を表す四字熟語は？',c:['一進一退','一網打尽','一刀両断','一触即発'],a:0,m:'一進一退（いっしんいったい）。'},
+  {type:'ox',q:'<span class="yoji">右往左往</span>は、慌ててあちこち動き回ること。',a:true,m:'右往左往（うおうさおう）。'},
+  {type:'4',q:'「喜んだり心配したりを繰り返すこと」を表す四字熟語は？',c:['一喜一憂','半信半疑','大同小異','異口同音'],a:0,m:'一喜一憂（いっきいちゆう）。'},
+  {type:'4',q:'「人間が持つさまざまな感情のこと」を表す四字熟語は？',c:['喜怒哀楽','一喜一憂','悲喜交交','一進一退'],a:0,m:'喜怒哀楽（きどあいらく）＝喜び・怒り・悲しみ・楽しみ。'},
+  {type:'ox',q:'<span class="yoji">半信半疑</span>は、半ば信じ、半ば疑うこと。',a:true,m:'半信半疑（はんしんはんぎ）。'},
+  {type:'4',q:'「だいたい同じで、細かい違いしかないこと」を表す四字熟語は？',c:['大同小異','千差万別','多種多様','十人十色'],a:0,m:'大同小異（だいどうしょうい）。'},
+  {type:'4',q:'「一□両断」＝物事を思い切ってきっぱり処理すること。□に入る漢字は？',c:['刀','刃','太','名'],a:0,m:'一刀両断（いっとうりょうだん）。'},
+  {type:'ox',q:'<span class="yoji">一刀両断</span>は、ためらわず物事をきっぱり処理すること。',a:true,m:'一刀両断（いっとうりょうだん）＝一太刀で真っ二つにする。'},
+  {type:'4',q:'「一度に全部捕らえること。一斉に検挙すること」を表す四字熟語は？',c:['一網打尽','一刀両断','一蓮托生','一網無尽'],a:0,m:'一網打尽（いちもうだじん）＝ひと網で魚を全部捕る。'},
+  {type:'ox',q:'<span class="yoji">一触即発</span>は、ちょっと触れただけで爆発しそうな緊迫した状態。',a:true,m:'一触即発（いっしょくそくはつ）。'},
+  {type:'4',q:'「最初から最後まで。事の成り行きのすべて」を表す四字熟語は？',c:['一部始終','終始一貫','朝令暮改','一日千秋'],a:0,m:'一部始終（いちぶしじゅう）。'},
+  {type:'4',q:'「言うことが終始変わらず、筋が通っていること」を表す四字熟語は？',c:['終始一貫','朝令暮改','二転三転','右往左往'],a:0,m:'終始一貫（しゅうしいっかん）。'},
+  {type:'ox',q:'<span class="yoji">朝令暮改</span>は、命令や方針がころころ変わって定まらないこと。',a:true,m:'朝令暮改（ちょうれいぼかい）＝朝出した命令を夕方には改める。'},
+  {type:'4',q:'「半ば疑いながらも信じる」状態に最も近い四字熟語は？',c:['半信半疑','疑心暗鬼','一蓮托生','以心伝心'],a:0,m:'半信半疑（はんしんはんぎ）。'},
+  {type:'ox',q:'<span class="yoji">大同小異</span>は、細かい点は違うが大体は同じであること。',a:true,m:'大同小異（だいどうしょうい）。'},
+  {type:'4',q:'「自分の問いに自分で答え、考えを整理すること」を表す四字熟語は？',c:['自問自答','自画自賛','自給自足','自暴自棄'],a:0,m:'自問自答（じもんじとう）。'},
+],
+number:[
+  {type:'4',q:'「□石二鳥」の□に入る数字は？',c:['一','二','千','百'],a:0,m:'一石二鳥（いっせきにちょう）。'},
+  {type:'4',q:'「一生に一度かぎりの大切な出会い」を表す四字熟語は？',c:['一期一会','一日千秋','一望千里','一念発起'],a:0,m:'一期一会（いちごいちえ）。'},
+  {type:'ox',q:'<span class="yoji">二束三文</span>は、数量が多くても値段が非常に安いこと。',a:true,m:'二束三文（にそくさんもん）＝二束まとめて三文の安値。'},
+  {type:'4',q:'「少しの違いはあっても、本質的にはほとんど同じこと」を表す四字熟語は？',c:['五十歩百歩','二束三文','三寒四温','四捨五入'],a:0,m:'五十歩百歩（ごじっぽひゃっぽ）＝逃げた距離が違っても逃げたのは同じ。'},
+  {type:'4',q:'<span class="yoji">五十歩百歩</span>の読みとして適切なのは？',c:['ごじっぽひゃっぽ','ごじゅうほひゃくほ','ごとほひゃくほ','ごじっぽももほ'],a:0,m:'五十歩百歩（ごじっぽひゃっぽ）。'},
+  {type:'4',q:'「三寒□温」＝寒い日と暖かい日が繰り返される冬の気候。□に入る数字は？',c:['四','五','三','二'],a:0,m:'三寒四温（さんかんしおん）。'},
+  {type:'ox',q:'<span class="yoji">朝三暮四</span>は、目先の違いにとらわれ、結局は同じだと気づかないこと。',a:true,m:'朝三暮四（ちょうさんぼし）＝言葉巧みにだます意味でも使う。'},
+  {type:'4',q:'「種類がきわめて多く、さまざまであること」を表す四字熟語は？',c:['千差万別','一網打尽','一日千秋','二束三文'],a:0,m:'千差万別（せんさばんべつ）。'},
+  {type:'4',q:'「待ち遠しくてたまらないこと（一日が千年に思える）」を表す四字熟語は？',c:['一日千秋','一期一会','千載一遇','一望千里'],a:0,m:'一日千秋（いちじつせんしゅう）。'},
+  {type:'ox',q:'<span class="yoji">千載一遇</span>は、千年に一度しか巡り会えないほどのまたとない好機。',a:true,m:'千載一遇（せんざいいちぐう）。'},
+  {type:'4',q:'<span class="yoji">千載一遇</span>の正しい読みは？',c:['せんざいいちぐう','せんさいいちぐう','ちとせいちぐう','せんざいいちぐ'],a:0,m:'千載一遇（せんざいいちぐう）。'},
+  {type:'4',q:'「七転八□」＝何度倒れても立ち上がること。□に入る漢字は？',c:['起','倒','苦','難'],a:0,m:'七転八起（しちてんはっき）。'},
+  {type:'ox',q:'<span class="yoji">四苦八苦</span>は、非常に苦労すること。',a:true,m:'四苦八苦（しくはっく）。'},
+  {type:'4',q:'「ほんのわずかな時間・短い期間」を表す四字熟語は？',c:['一朝一夕','一日千秋','朝三暮四','一刻千金'],a:0,m:'一朝一夕（いっちょういっせき）。'},
+  {type:'ox',q:'<span class="yoji">一朝一夕</span>は、ごく短い時間・わずかな期間のこと。',a:true,m:'一朝一夕（いっちょういっせき）。'},
+  {type:'4',q:'「わずかな時間が千金にも値するほど貴重なこと」を表す四字熟語は？',c:['一刻千金','一日千秋','一攫千金','一望千里'],a:0,m:'一刻千金（いっこくせんきん）。'},
+  {type:'4',q:'「一度に苦労なく大金を手に入れること」を表す四字熟語は？',c:['一攫千金','一刻千金','一望千里','二束三文'],a:0,m:'一攫千金（いっかくせんきん）。'},
+  {type:'4',q:'<span class="yoji">一攫千金</span>の正しい読みは？',c:['いっかくせんきん','いっかいせんきん','いっかくちぎん','いちかくせんきん'],a:0,m:'一攫千金（いっかくせんきん）。'},
+  {type:'ox',q:'<span class="yoji">十中八九</span>は、十のうち八か九、つまりほとんど・おおかたという意味。',a:true,m:'十中八九（じっちゅうはっく）。'},
+  {type:'4',q:'「四□五入」＝端数を切り捨てたり切り上げたりする処理。□に入る漢字は？',c:['捨','角','方','散'],a:0,m:'四捨五入（ししゃごにゅう）。'},
+  {type:'4',q:'「多くの男性の中にただ一人の女性。多くの中で特に目立つもの」を表す四字熟語は？',c:['紅一点','三者三様','千差万別','十人十色'],a:0,m:'紅一点（こういってん）。'},
+  {type:'ox',q:'<span class="yoji">三者三様</span>は、三人いれば三人ともやり方や考えが違うこと。',a:true,m:'三者三様（さんしゃさんよう）。'},
+  {type:'4',q:'「あらゆる方向。あちらこちら」を表す四字熟語は？',c:['四方八方','八方美人','四面楚歌','縦横無尽'],a:0,m:'四方八方（しほうはっぽう）。'},
+  {type:'ox',q:'<span class="yoji">八方美人</span>は、だれからも良く思われようと如才なく振る舞う人（やや皮肉を込めて）。',a:true,m:'八方美人（はっぽうびじん）。'},
+  {type:'4',q:'「□面楚歌」＝周囲がすべて敵で、孤立すること。□に入る数字は？',c:['四','八','十','百'],a:0,m:'四面楚歌（しめんそか）。'},
+  {type:'4',q:'「百花□乱」＝すぐれた人物や作品が一時に数多く現れること。□に入る漢字は？',c:['繚','乱','満','咲'],a:0,m:'百花繚乱（ひゃっかりょうらん）。'},
+  {type:'ox',q:'<span class="yoji">二人三脚</span>は、二人が協力して物事を進めることのたとえ。',a:true,m:'二人三脚（ににんさんきゃく）。'},
+  {type:'4',q:'「多くの客が次々に訪れてにぎわうこと」を表す四字熟語は？',c:['千客万来','千差万別','千載一遇','千変万化'],a:0,m:'千客万来（せんきゃくばんらい）。'},
+  {type:'ox',q:'<span class="yoji">千変万化</span>は、状況がさまざまに、目まぐるしく変化すること。',a:true,m:'千変万化（せんぺんばんか）。'},
+  {type:'4',q:'「ごくわずか。取るに足りないこと（数字を含む）」に最も近い四字熟語は？',c:['九牛一毛','一望千里','千客万来','二人三脚'],a:0,m:'九牛一毛（きゅうぎゅういちもう）＝多くの牛の中の一本の毛。'},
+],
+animal:[
+  {type:'4',q:'「□突猛進」＝わき目もふらず突き進むこと。□に入る動物は？',c:['猪','牛','馬','犬'],a:0,m:'猪突猛進（ちょとつもうしん）。'},
+  {type:'ox',q:'<span class="yoji">猪突猛進</span>は、周りを顧みず目標に向かって突き進むこと。',a:true,m:'猪突猛進（ちょとつもうしん）。'},
+  {type:'4',q:'「大きな団体の末端より、小さな団体の長になるほうがよい」を表す四字熟語は？',c:['鶏口牛後','牛飲馬食','鶏鳴狗盗','弱肉強食'],a:0,m:'鶏口牛後（けいこうぎゅうご）＝鶏口となるも牛後となるなかれ。'},
+  {type:'4',q:'「□耳東風」＝人の意見や批評を聞き流すこと。□に入る動物は？',c:['馬','牛','猫','犬'],a:0,m:'馬耳東風（ばじとうふう）。'},
+  {type:'ox',q:'<span class="yoji">馬耳東風</span>は、人の意見をよく聞いて素直に従うことをいう。',a:false,m:'誤り。馬耳東風は人の意見を聞き流して気にかけないこと。'},
+  {type:'4',q:'「初めは勢いが盛んだが、終わりはふるわないこと」を表す四字熟語は？',c:['竜頭蛇尾','画竜点睛','一蓮托生','虎視眈々'],a:0,m:'竜頭蛇尾（りゅうとうだび）＝頭は竜、尾は蛇。'},
+  {type:'4',q:'<span class="yoji">竜頭蛇尾</span>の正しい読みは？',c:['りゅうとうだび','りゅうずだび','りゅうとうじゃび','たつがしらへびお'],a:0,m:'竜頭蛇尾（りゅうとうだび）。'},
+  {type:'4',q:'「最後に加える、よけいな無駄なもの」を表す四字熟語は？',c:['蛇足','竜頭蛇尾','画竜点睛','虎視眈々'],a:0,m:'蛇足（だそく）＝蛇に足を描き足す。'},
+  {type:'ox',q:'<span class="yoji">画竜点睛</span>は、物事を完成させる最後の大切な仕上げのこと。',a:true,m:'画竜点睛（がりょうてんせい）。「画竜点睛を欠く」で肝心な仕上げが足りない意。'},
+  {type:'4',q:'「画竜点□」＝最後の肝心な仕上げ。□に入る漢字は？',c:['睛','晴','精','清'],a:0,m:'画竜点睛（がりょうてんせい）。睛＝ひとみ。'},
+  {type:'4',q:'「弱い者が強い者のえじきになること」を表す四字熟語は？',c:['弱肉強食','大同小異','油断大敵','因果応報'],a:0,m:'弱肉強食（じゃくにくきょうしょく）。'},
+  {type:'ox',q:'<span class="yoji">羊頭狗肉</span>は、見かけは立派だが中身が伴わないこと。',a:true,m:'羊頭狗肉（ようとうくにく）＝羊の頭を看板に掲げ、狗（犬）の肉を売る。'},
+  {type:'4',q:'「うわべは立派だが、実質が伴わないこと」を表す四字熟語は？',c:['羊頭狗肉','弱肉強食','馬耳東風','鶏口牛後'],a:0,m:'羊頭狗肉（ようとうくにく）。'},
+  {type:'4',q:'「□飲馬食」＝むやみにたくさん飲み食いすること。□に入る動物は？',c:['牛','鯨','大','暴'],a:0,m:'牛飲馬食（ぎゅういんばしょく）。'},
+  {type:'ox',q:'<span class="yoji">鯨飲馬食</span>も、大量に飲み食いすることを表す四字熟語である。',a:true,m:'鯨飲馬食（げいいんばしょく）＝鯨が水を飲み、馬が草を食うように。'},
+  {type:'4',q:'「機会をじっとうかがい、ねらっているさま」を表す四字熟語は？',c:['虎視眈々','竜頭蛇尾','画竜点睛','羊頭狗肉'],a:0,m:'虎視眈々（こしたんたん）＝虎が獲物をねらうように。'},
+  {type:'4',q:'<span class="yoji">虎視眈々</span>の正しい読みは？',c:['こしたんたん','とらしたんたん','こしじんじん','こしちんちん'],a:0,m:'虎視眈々（こしたんたん）。'},
+  {type:'4',q:'「仲の悪い者同士が同じ場所に居合わせる、また共通の困難に協力すること」を表す四字熟語は？',c:['呉越同舟','一蓮托生','同床異夢','大同小異'],a:0,m:'呉越同舟（ごえつどうしゅう）＝敵国同士が同じ舟に乗り合わせる。'},
+  {type:'ox',q:'<span class="yoji">呉越同舟</span>は、敵対する者同士が同じ場に居合わせることをいう。',a:true,m:'呉越同舟（ごえつどうしゅう）。'},
+  {type:'4',q:'「規律も統一もない、ただの寄せ集めの集団」を表す四字熟語は？',c:['烏合之衆','鶏口牛後','一網打尽','三々五々'],a:0,m:'烏合之衆（うごうのしゅう）＝カラスの群れのように秩序がない。'},
+  {type:'ox',q:'<span class="yoji">烏合之衆</span>は、訓練も規律もない、寄り集まっただけの集団。',a:true,m:'烏合之衆（うごうのしゅう）。'},
+  {type:'4',q:'「同じ立場にいながら、考えや目的が異なること」を表す四字熟語は？',c:['同床異夢','一心同体','異体同心','一蓮托生'],a:0,m:'同床異夢（どうしょういむ）＝同じ床に寝ても夢は別。'},
+  {type:'4',q:'「□口牛後」＝小集団の長のほうが大集団の末端よりよい。□に入る動物は？',c:['鶏','馬','牛','豚'],a:0,m:'鶏口牛後（けいこうぎゅうご）。'},
+  {type:'ox',q:'<span class="yoji">竜頭蛇尾</span>は、最初は勢いがあるが、終わりはふるわないことをいう。',a:true,m:'竜頭蛇尾（りゅうとうだび）。'},
+  {type:'4',q:'「つまらない技能の持ち主や、こそこそした悪知恵を働く者」を表す四字熟語は？',c:['鶏鳴狗盗','鶏口牛後','羊頭狗肉','烏合之衆'],a:0,m:'鶏鳴狗盗（けいめいくとう）＝鶏の鳴きまねや、犬のようにこそ泥をする者。'},
+  {type:'ox',q:'<span class="yoji">一石二鳥</span>は、一つの石で二羽の鳥を落とす、つまり一つの行為で二つの利益を得ること。',a:true,m:'一石二鳥（いっせきにちょう）。'},
+  {type:'4',q:'「強い者同士が激しく戦うこと」を表す四字熟語は？',c:['竜虎相搏','虎視眈々','竜頭蛇尾','画竜点睛'],a:0,m:'竜虎相搏（りゅうこそうはく）＝竜と虎が争う。'},
+  {type:'ox',q:'<span class="yoji">羊頭狗肉</span>は、看板に偽りなく、見かけも中身も立派であることをいう。',a:false,m:'誤り。羊頭狗肉は見かけ倒しで中身が伴わないこと。'},
+  {type:'4',q:'「あちこちを忙しく駆け回ること」を表す四字熟語は？',c:['東奔西走','右往左往','馬耳東風','七転八起'],a:0,m:'東奔西走（とうほんせいそう）。'},
+  {type:'4',q:'「弱肉□食」＝強者が栄え、弱者が滅びること。□に入る漢字は？',c:['強','弱','牛','大'],a:0,m:'弱肉強食（じゃくにくきょうしょく）。'},
+],
+effort:[
+  {type:'4',q:'「仲間どうし互いに励まし合い、競い合って向上すること」を表す四字熟語は？',c:['切磋琢磨','大器晩成','一意専心','日進月歩'],a:0,m:'切磋琢磨（せっさたくま）＝骨・玉を磨くように努め励む。'},
+  {type:'ox',q:'<span class="yoji">臥薪嘗胆</span>は、目的を遂げるため、苦しい努力やつらい思いに耐えること。',a:true,m:'臥薪嘗胆（がしんしょうたん）＝薪に臥し、苦い胆をなめる。'},
+  {type:'4',q:'<span class="yoji">臥薪嘗胆</span>の正しい読みは？',c:['がしんしょうたん','がしんじょうたん','ふししんしょうたん','がしんしょうかん'],a:0,m:'臥薪嘗胆（がしんしょうたん）。'},
+  {type:'4',q:'「大きな器が完成するのに時間がかかるように、大人物は遅れて大成すること」を表す四字熟語は？',c:['大器晩成','大同小異','大言壮語','大胆不敵'],a:0,m:'大器晩成（たいきばんせい）。'},
+  {type:'4',q:'「どんな困難にあっても、くじけず志を曲げないこと」を表す四字熟語は？',c:['不撓不屈','優柔不断','付和雷同','右往左往'],a:0,m:'不撓不屈（ふとうふくつ）＝撓（たわ）まず屈しない。'},
+  {type:'ox',q:'<span class="yoji">初志貫徹</span>は、初めに心に決めた志を最後まで貫き通すこと。',a:true,m:'初志貫徹（しょしかんてつ）。'},
+  {type:'4',q:'「飾り気がなく真面目で、心身ともに強くたくましいこと」を表す四字熟語は？',c:['質実剛健','虚心坦懐','付和雷同','優柔不断'],a:0,m:'質実剛健（しつじつごうけん）。'},
+  {type:'4',q:'「あることを成し遂げようと決心すること」を表す四字熟語は？',c:['一念発起','一日千秋','一望千里','一蓮托生'],a:0,m:'一念発起（いちねんほっき）。'},
+  {type:'ox',q:'<span class="yoji">粉骨砕身</span>は、力の限り努力すること、骨身を惜しまず働くこと。',a:true,m:'粉骨砕身（ふんこつさいしん）。'},
+  {type:'4',q:'「いろいろ試しながら、失敗を重ねて目的に近づくこと」を表す四字熟語は？',c:['試行錯誤','暗中模索','二転三転','右往左往'],a:0,m:'試行錯誤（しこうさくご）。'},
+  {type:'4',q:'「一度敗れた者が、勢いを盛り返して巻き返すこと」を表す四字熟語は？',c:['捲土重来','起死回生','心機一転','日進月歩'],a:0,m:'捲土重来（けんどちょうらい／けんどじゅうらい）＝土煙を巻き上げて再び来る。'},
+  {type:'4',q:'「あることをきっかけに、気持ちをすっかり良いほうへ入れ替えること」を表す四字熟語は？',c:['心機一転','一念発起','右往左往','付和雷同'],a:0,m:'心機一転（しんきいってん）。'},
+  {type:'ox',q:'<span class="yoji">日進月歩</span>は、絶え間なく、どんどん進歩していくこと。',a:true,m:'日進月歩（にっしんげっぽ）。'},
+  {type:'4',q:'「古いことを学び直して、そこから新しい知識や道理を得ること」を表す四字熟語は？',c:['温故知新','古今東西','故事来歴','博学多才'],a:0,m:'温故知新（おんこちしん）＝故きを温ねて新しきを知る。'},
+  {type:'4',q:'「言ったことは必ず実行すること」を表す四字熟語は？',c:['有言実行','不言実行','言行一致','即断即決'],a:0,m:'有言実行（ゆうげんじっこう）＝「不言実行」をもじった語。'},
+  {type:'ox',q:'<span class="yoji">不言実行</span>は、あれこれ言わずに、なすべきことを黙って実行すること。',a:true,m:'不言実行（ふげんじっこう）。'},
+  {type:'4',q:'「一つのことに心を集中して、ほかに気を散らさないこと」を表す四字熟語は？',c:['一意専心','一網打尽','右往左往','付和雷同'],a:0,m:'一意専心（いちいせんしん）。'},
+  {type:'4',q:'「心を一つに集中し、他のことに気を取られないこと」を表す四字熟語は？',c:['一心不乱','支離滅裂','意気消沈','右往左往'],a:0,m:'一心不乱（いっしんふらん）。'},
+  {type:'ox',q:'<span class="yoji">勇猛果敢</span>は、勇ましく、思い切って物事を行うさま。',a:true,m:'勇猛果敢（ゆうもうかかん）。'},
+  {type:'4',q:'「窮地に追い込まれた状況であえて全力を尽くす覚悟」を表す四字熟語は？',c:['背水之陣','五里霧中','四面楚歌','右往左往'],a:0,m:'背水之陣（はいすいのじん）＝川を背に陣を敷き、退路を断って戦う。'},
+  {type:'4',q:'「絶望的な状況を、一気に良い方向へ立て直すこと」を表す四字熟語は？',c:['起死回生','一網打尽','右往左往','優柔不断'],a:0,m:'起死回生（きしかいせい）。'},
+  {type:'ox',q:'<span class="yoji">大願成就</span>は、大きな願いがかなって実現すること。',a:true,m:'大願成就（たいがんじょうじゅ）。'},
+  {type:'4',q:'「苦労を重ねながら、努め励むこと」を表す四字熟語は？',c:['刻苦勉励','傍若無人','優柔不断','付和雷同'],a:0,m:'刻苦勉励（こっくべんれい）。'},
+  {type:'4',q:'「知ることと行うことは一体であるべきだという教え」を表す四字熟語は？',c:['知行合一','二束三文','右往左往','朝令暮改'],a:0,m:'知行合一（ちこうごういつ）＝陽明学の根本思想。'},
+  {type:'ox',q:'<span class="yoji">切磋琢磨</span>は、仲間と励まし合い、競い合って互いに向上すること。',a:true,m:'切磋琢磨（せっさたくま）。'},
+  {type:'4',q:'「公平で私心がなく、堂々として正しいこと」を表す四字熟語は？',c:['公明正大','付和雷同','優柔不断','傍若無人'],a:0,m:'公明正大（こうめいせいだい）。'},
+  {type:'4',q:'「七転八□」＝何度倒れても立ち上がること。□に入る漢字は？',c:['起','倒','苦','難'],a:0,m:'七転八起（しちてんはっき）。'},
+  {type:'ox',q:'<span class="yoji">大器晩成</span>は、若くしてすぐに才能が開花することをいう。',a:false,m:'誤り。大器晩成は大人物が遅れて大成すること。'},
+  {type:'4',q:'「悪い状況の中にも、必ず明るい希望があること」を表す四字熟語は？',c:['雲外蒼天','五里霧中','四面楚歌','支離滅裂'],a:0,m:'雲外蒼天（うんがいそうてん）＝雲の外には青空が広がる。'},
+  {type:'4',q:'「絶え間なく進歩・発展していくこと」を表す四字熟語は？',c:['日進月歩','一進一退','右往左往','朝令暮改'],a:0,m:'日進月歩（にっしんげっぽ）。'},
+],
+nature:[
+  {type:'4',q:'「自然の美しい風物。それを題材に詩歌や絵を楽しむ風流」を表す四字熟語は？',c:['花鳥風月','森羅万象','天変地異','行雲流水'],a:0,m:'花鳥風月（かちょうふうげつ）。'},
+  {type:'ox',q:'<span class="yoji">風光明媚</span>は、自然の眺めが清らかで美しいこと。',a:true,m:'風光明媚（ふうこうめいび）。'},
+  {type:'4',q:'「山や川の自然の景色が清らかで美しいこと」を表す四字熟語は？',c:['山紫水明','海千山千','森羅万象','天変地異'],a:0,m:'山紫水明（さんしすいめい）＝山は紫にかすみ、水は澄んで明るい。'},
+  {type:'4',q:'「春・夏・秋・冬の四つの季節。一年」を表す四字熟語は？',c:['春夏秋冬','花鳥風月','朝三暮四','三寒四温'],a:0,m:'春夏秋冬（しゅんかしゅうとう）。'},
+  {type:'ox',q:'<span class="yoji">明鏡止水</span>は、邪念がなく、澄み切って落ち着いた心の状態。',a:true,m:'明鏡止水（めいきょうしすい）＝曇りない鏡、波立たない水。'},
+  {type:'4',q:'「物事に執着せず、自然の成り行きに身をまかせて生きること」を表す四字熟語は？',c:['行雲流水','明鏡止水','森羅万象','天変地異'],a:0,m:'行雲流水（こううんりゅうすい）＝空をゆく雲、流れる水。'},
+  {type:'4',q:'「宇宙に存在する、すべての物事・現象」を表す四字熟語は？',c:['森羅万象','天変地異','花鳥風月','風光明媚'],a:0,m:'森羅万象（しんらばんしょう）。'},
+  {type:'ox',q:'<span class="yoji">天変地異</span>は、自然界に起こる異変や災害のこと。',a:true,m:'天変地異（てんぺんちい）。'},
+  {type:'4',q:'「状況に応じて、風・林・火・山のように戦い、行動すること（武田信玄の旗印）」を表す四字熟語は？',c:['風林火山','花鳥風月','山紫水明','行雲流水'],a:0,m:'風林火山（ふうりんかざん）＝疾如風、徐如林、侵掠如火、不動如山。'},
+  {type:'4',q:'「悪いことが続いた後、ようやく物事が良い方向へ向かうこと」を表す四字熟語は？',c:['一陽来復','五里霧中','四面楚歌','右往左往'],a:0,m:'一陽来復（いちようらいふく）＝冬が去り春が来る。冬至のこと。'},
+  {type:'4',q:'「明鏡□水」＝静かに澄みきった心の状態。□に入る漢字は？',c:['止','静','清','流'],a:0,m:'明鏡止水（めいきょうしすい）。'},
+  {type:'ox',q:'<span class="yoji">海千山千</span>は、世間の経験を積んで、ずる賢くなっていることをいう。',a:true,m:'海千山千（うみせんやません）＝海に千年、山に千年すんだ蛇は竜になるという伝説から。'},
+  {type:'4',q:'「自然のままに、四季おりおりの美しい景物」を表す四字熟語は？',c:['雪月風花','付和雷同','右往左往','朝令暮改'],a:0,m:'雪月風花（せつげつふうか）。'},
+  {type:'4',q:'「人格や功績がいつまでも長く伝わること（山のように高く、水のように長く）」を表す四字熟語は？',c:['山高水長','海千山千','天変地異','森羅万象'],a:0,m:'山高水長（さんこうすいちょう）。'},
+  {type:'ox',q:'<span class="yoji">三寒四温</span>は、寒い日が三日続いた後に暖かい日が四日続くような、冬から春先の気候。',a:true,m:'三寒四温（さんかんしおん）。'},
+  {type:'4',q:'「天候が順調で、農作物がよく実る、平和なさま」を表す四字熟語は？',c:['五風十雨','天変地異','右往左往','一陽来復'],a:0,m:'五風十雨（ごふうじゅうう）＝五日に一度風、十日に一度雨。'},
+  {type:'4',q:'「行雲□水」＝物事にこだわらず自然にまかせて生きること。□に入る漢字は？',c:['流','清','明','止'],a:0,m:'行雲流水（こううんりゅうすい）。'},
+  {type:'ox',q:'<span class="yoji">花鳥風月</span>は、自然の美しい風物や、それを愛でる風流な心をいう。',a:true,m:'花鳥風月（かちょうふうげつ）。'},
+  {type:'4',q:'「秋の空が高く澄みわたり、馬が肥える、過ごしやすい秋の好季」を表す四字熟語は？',c:['天高馬肥','一陽来復','五風十雨','三寒四温'],a:0,m:'天高馬肥（てんこうばひ）＝天高く馬肥ゆる秋。'},
+  {type:'4',q:'「あらゆる自然の風物（山・川・草・木）」を表す四字熟語は？',c:['山川草木','森羅万象','風光明媚','花鳥風月'],a:0,m:'山川草木（さんせんそうもく）。'},
+  {type:'ox',q:'<span class="yoji">山紫水明</span>は、自然の景色が清らかで美しいことをいう。',a:true,m:'山紫水明（さんしすいめい）。'},
+  {type:'4',q:'「人それぞれに、生まれ持った個性や持ち味があること（草木にたとえて）」を表す四字熟語は？',c:['桜梅桃李','花鳥風月','森羅万象','風林火山'],a:0,m:'桜梅桃李（おうばいとうり）＝桜は桜、梅は梅、それぞれの花を咲かせる。'},
+  {type:'4',q:'「自然の景色がきわめて美しいこと」を表す四字熟語として正しいのは？',c:['風光明媚','付和雷同','傍若無人','右往左往'],a:0,m:'風光明媚（ふうこうめいび）。'},
+  {type:'ox',q:'<span class="yoji">森羅万象</span>は、天地間に存在する、すべての物事や現象をいう。',a:true,m:'森羅万象（しんらばんしょう）。'},
+  {type:'4',q:'「広々として遮るものがなく、遠くまで見渡せること」を表す四字熟語は？',c:['一望千里','森羅万象','花鳥風月','風林火山'],a:0,m:'一望千里（いちぼうせんり）。'},
+  {type:'4',q:'「天変□異」＝自然界の異変・災害。□に入る漢字は？',c:['地','災','大','異'],a:0,m:'天変地異（てんぺんちい）。'},
+  {type:'ox',q:'<span class="yoji">行雲流水</span>は、物事にこだわらず、自然の成り行きに任せて行動することをいう。',a:true,m:'行雲流水（こううんりゅうすい）。'},
+  {type:'4',q:'「夏の火鉢や冬の扇のように、時季はずれで役に立たないもの」を表す四字熟語は？',c:['夏炉冬扇','花鳥風月','風光明媚','一陽来復'],a:0,m:'夏炉冬扇（かろとうせん）＝夏の囲炉裏、冬の扇。無用なもののたとえ。'},
+  {type:'4',q:'「冬の寒さの後に春が巡ってくること」を表す四字熟語は？',c:['一陽来復','五里霧中','右往左往','付和雷同'],a:0,m:'一陽来復（いちようらいふく）。'},
+  {type:'ox',q:'<span class="yoji">風林火山</span>は、状況に応じて風・林・火・山のように動くという戦いの心得を示す。',a:true,m:'風林火山（ふうりんかざん）。'},
+],
+advanced:[
+  {type:'4',q:'「周囲がすべて敵で、孤立無援であること」を表す四字熟語は？',c:['四面楚歌','五里霧中','付和雷同','右往左往'],a:0,m:'四面楚歌（しめんそか）＝項羽が四方から楚の歌を聞いた故事。'},
+  {type:'4',q:'「方針や見込みが立たず、どうしてよいか迷うこと」を表す四字熟語は？',c:['五里霧中','四面楚歌','暗中模索','支離滅裂'],a:0,m:'五里霧中（ごりむちゅう）＝五里四方に立ち込めた霧の中。'},
+  {type:'4',q:'「五里□中」の□に入る正しい漢字は？',c:['霧','夢','無','務'],a:0,m:'五里霧中（ごりむちゅう）。「夢中」と間違えやすい。'},
+  {type:'ox',q:'<span class="yoji">朝三暮四</span>は、目先の違いにとらわれて、結局は同じだと気づかないこと。また、言葉巧みに人をだますこと。',a:true,m:'朝三暮四（ちょうさんぼし）。'},
+  {type:'4',q:'「二者が争っているすきに、第三者がやすやすと利益を横取りすること」を表す四字熟語は？',c:['漁夫之利','一網打尽','四面楚歌','付和雷同'],a:0,m:'漁夫之利（ぎょふのり）＝シギとハマグリが争う間に漁師が両方とらえる。'},
+  {type:'4',q:'「言うことやすることのつじつまが合わないこと」を表す四字熟語は？',c:['自家撞着','終始一貫','首尾一貫','公明正大'],a:0,m:'自家撞着（じかどうちゃく）＝自分の言動が前後で食い違う。'},
+  {type:'ox',q:'<span class="yoji">換骨奪胎</span>は、先人の作品の趣旨を生かしつつ、独自のものに作り変えること。',a:true,m:'換骨奪胎（かんこつだったい）。'},
+  {type:'4',q:'<span class="yoji">換骨奪胎</span>の正しい読みは？',c:['かんこつだったい','かんこつだつたい','かんこつばったい','かんこつだいたい'],a:0,m:'換骨奪胎（かんこつだったい）。'},
+  {type:'4',q:'「手がかりのないまま、あれこれと試し探ること」を表す四字熟語は？',c:['暗中模索','五里霧中','支離滅裂','右往左往'],a:0,m:'暗中模索（あんちゅうもさく）＝暗闇の中を手探りする。'},
+  {type:'4',q:'「事情が込み入って、何度も変化すること」を表す四字熟語は？',c:['紆余曲折','終始一貫','単刀直入','公明正大'],a:0,m:'紆余曲折（うよきょくせつ）。'},
+  {type:'ox',q:'<span class="yoji">我田引水</span>は、自分の田にだけ水を引くように、自分の都合のよいように言動すること。',a:true,m:'我田引水（がでんいんすい）。'},
+  {type:'4',q:'「自分の考えを持たず、安易に他人の意見に同調すること」を表す四字熟語は？',c:['付和雷同','終始一貫','単刀直入','初志貫徹'],a:0,m:'付和雷同（ふわらいどう）。'},
+  {type:'4',q:'<span class="yoji">言語道断</span>の正しい読みは？',c:['ごんごどうだん','げんごどうだん','ごんごどうたん','げんごどうだ'],a:0,m:'言語道断（ごんごどうだん）＝もってのほか。言葉も出ないほどひどい。'},
+  {type:'4',q:'「前置きなしに、いきなり本題に入ること」を表す四字熟語は？',c:['単刀直入','言語道断','傍若無人','右往左往'],a:0,m:'単刀直入（たんとうちょくにゅう）＝ただ一人、刀を手に敵陣へ斬り込む。'},
+  {type:'4',q:'「□刀直入」の□に入る正しい漢字は？',c:['単','短','単独','担'],a:0,m:'単刀直入（たんとうちょくにゅう）。「短刀」は誤り。'},
+  {type:'ox',q:'<span class="yoji">厚顔無恥</span>は、あつかましく、恥知らずなさま。',a:true,m:'厚顔無恥（こうがんむち）。'},
+  {type:'4',q:'「何でも言いなりに、ただ従うさま」を表す四字熟語は？',c:['唯々諾々','付和雷同','傍若無人','単刀直入'],a:0,m:'唯々諾々（いいだくだく）。'},
+  {type:'4',q:'「人前をはばからず、勝手気ままに振る舞うこと」を表す四字熟語は？',c:['傍若無人','単刀直入','公明正大','終始一貫'],a:0,m:'傍若無人（ぼうじゃくぶじん）＝かたわらに人無きがごとし。'},
+  {type:'ox',q:'<span class="yoji">優柔不断</span>は、ぐずぐずして物事の決断ができないこと。',a:true,m:'優柔不断（ゆうじゅうふだん）。'},
+  {type:'4',q:'「行いの善悪に応じて、その報いが必ずあること」を表す四字熟語は？',c:['因果応報','我田引水','付和雷同','右往左往'],a:0,m:'因果応報（いんがおうほう）。'},
+  {type:'4',q:'「ちょっとした油断が、思わぬ失敗を招くという戒め」を表す四字熟語は？',c:['油断大敵','因果応報','単刀直入','終始一貫'],a:0,m:'油断大敵（ゆだんたいてき）。'},
+  {type:'ox',q:'<span class="yoji">疑心暗鬼</span>は、疑い始めると、何でもないことまで恐ろしく・怪しく思えてくること。',a:true,m:'疑心暗鬼（ぎしんあんき）＝疑心、暗鬼を生ず。'},
+  {type:'4',q:'「四面□歌」の□に入る正しい漢字は？',c:['楚','礎','祖','阻'],a:0,m:'四面楚歌（しめんそか）。'},
+  {type:'4',q:'「物事の説明や話のつじつまが合わず、ばらばらなこと」を表す四字熟語は？',c:['支離滅裂','終始一貫','首尾一貫','単刀直入'],a:0,m:'支離滅裂（しりめつれつ）。'},
+  {type:'ox',q:'<span class="yoji">五里霧中</span>は、霧の中にいるように、見通しが立たず迷うこと。「夢中」と書くのは誤り。',a:true,m:'五里霧中（ごりむちゅう）。正しくは「霧」。'},
+  {type:'4',q:'「漁夫之利」と似て、「二者の争いの間に第三者が利を得る」関係を最もよく表すのは？',c:['漁夫之利','呉越同舟','付和雷同','単刀直入'],a:0,m:'漁夫之利（ぎょふのり）。'},
+  {type:'ox',q:'<span class="yoji">言語道断</span>は、たいへん立派ですばらしい、ほめ言葉として使う。',a:false,m:'誤り。言語道断は「もってのほか」と非難する語。'},
+  {type:'4',q:'「言葉巧みに人をだますこと」にも使われる四字熟語は？',c:['朝三暮四','因果応報','油断大敵','単刀直入'],a:0,m:'朝三暮四（ちょうさんぼし）。'},
+  {type:'4',q:'「自家□着」＝言動が前後で食い違うこと。□に入る漢字は？',c:['撞','道','同','胴'],a:0,m:'自家撞着（じかどうちゃく）。'},
+  {type:'ox',q:'<span class="yoji">紆余曲折</span>は、事情が込み入って、いろいろと変化することをいう。',a:true,m:'紆余曲折（うよきょくせつ）。'},
+],
+};
+let currentGenre=null,questions=[],qIndex=0,score=0,correctCount=0,wrongCount=0;
+let timeLeft=120,timer=null,answered=false,wrongAnswers=[],playerName='';
+let currentRankingGenre=null;
+let curChoices=[],curCorrectIdx=-1;
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function showToast(msg,d=2500){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),d);}
+function buildGenreCards(){
+  const grid=document.getElementById('genres-grid');
+  grid.innerHTML=GENRES.map(g=>`<div class="genre-card" onclick="selectGenre('${g.id}')"><div class="genre-accent" style="background:${g.color};"></div><span class="genre-icon">${g.icon}</span><div class="genre-name">${g.name}</div><div class="genre-desc">${g.desc}</div><div class="genre-count">全${DB[g.id].length}問収録 ／ 10問ランダム出題</div><span class="genre-start">▶ START</span></div>`).join('');
+}
+function selectGenre(id){
+  currentGenre=GENRES.find(g=>g.id===id);
+  document.getElementById('intro-icon').textContent=currentGenre.icon;
+  document.getElementById('intro-name').textContent=currentGenre.name;
+  document.getElementById('intro-desc').textContent=currentGenre.desc;
+  if(window.TomyStamp){const saved=TomyStamp.getPlayer();const inp=document.getElementById('name-input');if(saved&&!inp.value)inp.value=saved;}
+  showScreen('screen-intro');
+}
+function startGame(){
+  playerName=document.getElementById('name-input').value.trim()||'ゲスト';
+  if(window.TomyStamp&&playerName!=='ゲスト')TomyStamp.setPlayer(playerName);
+  questions=shuffle(DB[currentGenre.id]).slice(0,10);
+  qIndex=0;score=0;correctCount=0;wrongCount=0;wrongAnswers=[];
+  showScreen('screen-quiz');showQuestion();startTimer();
+}
+function retryGame(){showScreen('screen-intro');}
+function startTimer(){clearInterval(timer);timeLeft=120;updateTimerDisplay();timer=setInterval(()=>{timeLeft--;updateTimerDisplay();if(timeLeft<=0){clearInterval(timer);endGame();}},1000);}
+function updateTimerDisplay(){const el=document.getElementById('quiz-timer');el.textContent=timeLeft;el.className='quiz-timer'+(timeLeft<=10?' danger':'');}
+function showQuestion(){
+  const q=questions[qIndex];answered=false;
+  document.getElementById('quiz-qnum').textContent=`Q${qIndex+1} / 10`;
+  document.getElementById('quiz-progress-fill').style.width=`${(qIndex/10)*100}%`;
+  document.getElementById('quiz-score').textContent=`${score} pt`;
+  document.getElementById('feedback-bar').className='feedback-bar';
+  document.getElementById('feedback-bar').innerHTML='';
+  document.getElementById('next-btn').className='next-btn';
+  if(q.type==='4'){
+    document.getElementById('quiz-type-badge').textContent='4択';
+    document.getElementById('quiz-type-badge').className='quiz-type-badge type-4';
+    document.getElementById('quiz-q').innerHTML=q.q;
+    // 選択肢をシャッフルして正解位置の偏りを防ぐ
+    const pairs=q.c.map((text,i)=>({text,correct:i===q.a}));
+    curChoices=shuffle(pairs);
+    curCorrectIdx=curChoices.findIndex(p=>p.correct);
+    const lb=['A','B','C','D'];
+    document.getElementById('quiz-choices').className='choices';
+    document.getElementById('quiz-choices').innerHTML=curChoices.map((p,i)=>`<button class="choice-btn" onclick="answer4(${i})"><span class="choice-label">${lb[i]}</span>${p.text}</button>`).join('');
+  }else{
+    document.getElementById('quiz-type-badge').textContent='○×';
+    document.getElementById('quiz-type-badge').className='quiz-type-badge type-ox';
+    document.getElementById('quiz-q').innerHTML=q.q;
+    document.getElementById('quiz-choices').className='';
+    document.getElementById('quiz-choices').innerHTML=`<div class="ox-choices"><button class="ox-btn" onclick="answerOX(true)">⭕<span>正しい</span></button><button class="ox-btn" onclick="answerOX(false)">❌<span>誤り</span></button></div>`;
+  }
+}
+function answer4(idx){if(answered)return;answered=true;const q=questions[qIndex];const btns=document.querySelectorAll('.choice-btn');btns.forEach(b=>b.disabled=true);btns[curCorrectIdx].classList.add('correct');if(idx!==curCorrectIdx)btns[idx].classList.add('wrong');processAnswer(idx===curCorrectIdx,curChoices[curCorrectIdx].text,q.q,q.m);}
+function answerOX(val){if(answered)return;answered=true;const q=questions[qIndex];const btns=document.querySelectorAll('.ox-btn');btns.forEach(b=>b.disabled=true);btns[q.a?0:1].classList.add('correct');if(val!==q.a)btns[val?0:1].classList.add('wrong');processAnswer(val===q.a,q.a?'○（正しい）':'×（誤り）',q.q,q.m);}
+function processAnswer(isCorrect,correctAns,qText,mean){
+  const fb=document.getElementById('feedback-bar');
+  const meanHtml=mean?`<span class="feedback-mean">💡 ${mean}</span>`:'';
+  if(isCorrect){score+=10;correctCount++;timeLeft=Math.min(timeLeft+5,999);fb.innerHTML='✅ 正解！ ＋5秒'+meanHtml;fb.className='feedback-bar ok show';}
+  else{wrongCount++;timeLeft=Math.max(timeLeft-5,0);fb.innerHTML=`❌ 正解は「${correctAns}」（−5秒）`+meanHtml;fb.className='feedback-bar ng show';wrongAnswers.push({q:qText,a:correctAns,m:mean||''});}
+  updateTimerDisplay();document.getElementById('next-btn').className='next-btn show';
+}
+function nextQuestion(){qIndex++;if(qIndex>=10){clearInterval(timer);endGame();}else{showQuestion();}}
+function endGame(){
+  clearInterval(timer);
+  const bonus=Math.max(timeLeft,0),total=score+bonus;
+  const medal=correctCount>=9?'🥇':correctCount>=7?'🥈':correctCount>=5?'🥉':'😅';
+  document.getElementById('result-genre').textContent=currentGenre.icon+' '+currentGenre.name;
+  document.getElementById('result-score').textContent=total;
+  document.getElementById('result-medal').textContent=medal;
+  document.getElementById('result-correct').textContent=correctCount;
+  document.getElementById('result-wrong').textContent=wrongCount;
+  document.getElementById('result-bonus').textContent='+'+bonus;
+  const ws=document.getElementById('wrong-section');
+  if(wrongAnswers.length>0){ws.innerHTML=`<div class="wrong-label">// ❌ 間違えた問題（${wrongAnswers.length}問）</div>`+wrongAnswers.map((w,i)=>`<div class="wrong-item"><div class="wrong-item-num">問${i+1}</div><div class="wrong-item-q">${w.q}</div><div class="wrong-item-ans"><span class="wrong-item-ans-label">正解</span><span class="wrong-item-ans-text">${w.a}</span></div>${w.m?`<div class="wrong-item-mean">💡 ${w.m}</div>`:''}</div>`).join('');}
+  else{ws.innerHTML='<div style="text-align:center;padding:20px;font-family:\'Share Tech Mono\',monospace;font-size:12px;color:var(--gold3);">🎉 全問正解！おみごと！</div>';}
+  saveRanking(currentGenre.id,playerName,total,correctCount);
+  if(window.TomyStamp&&playerName!=='ゲスト'){TomyStamp.send('yojijukugo-quiz',currentGenre.name,correctCount).then(r=>{if(r.ok)showToast('⭐ スタンプ獲得！ランキングに反映されます');});}
+  showScreen('screen-result');
+}
+const LS_KEY='yojijukugo_quiz_ranking';
+function saveRanking(gId,name,sc,correct){const data=JSON.parse(localStorage.getItem(LS_KEY)||'{}');if(!data[gId])data[gId]=[];data[gId].push({name,score:sc,correct,date:new Date().toLocaleDateString('ja-JP')});data[gId].sort((a,b)=>b.score-a.score);data[gId]=data[gId].slice(0,20);localStorage.setItem(LS_KEY,JSON.stringify(data));}
+function showRanking(){const tabs=document.getElementById('ranking-tabs');tabs.innerHTML=GENRES.map(g=>`<button class="ranking-tab" onclick="switchRankingTab('${g.id}',this)">${g.icon} ${g.name}</button>`).join('');showScreen('screen-ranking');switchRankingTab(GENRES[0].id,tabs.querySelector('.ranking-tab'));}
+function switchRankingTab(id,btn){document.querySelectorAll('.ranking-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');currentRankingGenre=id;renderRanking(id);}
+function renderRanking(id){const data=JSON.parse(localStorage.getItem(LS_KEY)||'{}');const rows=data[id]||[];const list=document.getElementById('ranking-list');if(!rows.length){list.innerHTML='<div class="ranking-empty">// まだ記録がありません</div>';return;}list.innerHTML=rows.map((r,i)=>{const pos=i+1,pc=pos===1?'gold':pos===2?'silver':pos===3?'bronze':'';const rc=pos===1?'top1':pos===2?'top2':pos===3?'top3':'';return `<div class="ranking-row ${rc}"><span class="ranking-pos ${pc}">${pos}</span><span class="ranking-name">${r.name}</span><span style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);">${r.correct}/10</span><span class="ranking-score">${r.score}</span><span class="ranking-date">${r.date}</span></div>`;}).join('');}
+function deleteRanking(){if(!currentRankingGenre)return;if(!confirm(`「${GENRES.find(g=>g.id===currentRankingGenre)?.name}」の記録を削除しますか？`))return;const data=JSON.parse(localStorage.getItem(LS_KEY)||'{}');delete data[currentRankingGenre];localStorage.setItem(LS_KEY,JSON.stringify(data));renderRanking(currentRankingGenre);}
+buildGenreCards();
+</script>
+</body>
+</html>
